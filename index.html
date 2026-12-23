@@ -806,7 +806,7 @@ function applyMenu(list){
 }
 function parseMsg(m){try{return JSON.parse(m);}catch(e){} try{if(m.indexOf("message=")===0)return JSON.parse(decodeURIComponent(m.slice(8).replace(/\+/g," ")));}catch(e){} return null;}
 var pageTs=Date.now();
-function handle(p){if(p&&p.kind==="msg"&&p.ts&&p.ts<pageTs-60000)return;
+function handle(p){if(p&&(p.kind==="msg"||p.kind==="status")&&p.ts&&p.ts<pageTs-60000)return;
   if(!p||!p.kind)return;
   if(p.kind==="msg"&&p.from==="me")banner("厨师回复："+p.text);
   else if(p.kind==="status")banner("订单更新："+(p.label||p.status||""));
