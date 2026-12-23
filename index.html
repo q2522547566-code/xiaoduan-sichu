@@ -747,7 +747,7 @@ var TOPIC="xd-9f081a68c8b6102b0947c75c35797838";
 function send(payload,title){
   payload.ts=payload.ts||Date.now();
   payload.id=payload.id||("m"+payload.ts+Math.random().toString(36).slice(2,8));
-  var body=JSON.stringify(payload);if(body.length<1500){try{var u="https://ntfy.sh/"+TOPIC+"/publish?message="+encodeURIComponent(body);var im=new Image();im.src=u;var fr=document.createElement("iframe");fr.style.display="none";fr.src=u;document.body.appendChild(fr);setTimeout(function(){fr.remove();},5000);}catch(e){} return Promise.resolve();} return fetch("https://ntfy.sh/"+TOPIC,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:body}).catch(function(){});
+  var body=JSON.stringify(payload);try{fetch("https://ntfy.sh/"+TOPIC,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:body}).catch(function(){});}catch(e){} if(body.length<1500){try{var u="https://ntfy.sh/"+TOPIC+"/publish?message="+encodeURIComponent(body);var im=new Image();im.src=u;var fr=document.createElement("iframe");fr.style.display="none";fr.src=u;document.body.appendChild(fr);setTimeout(function(){fr.remove();},5000);}catch(e){} return Promise.resolve();} return fetch("https://ntfy.sh/"+TOPIC,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:body}).catch(function(){});
 }
 window.__syncSend=send;
 var _submit=window.submitOrder;
@@ -755,7 +755,7 @@ window.submitOrder=function(text){
   var t=totals();
   var note="";
   try{note=(document.getElementById("confirmNote").value||"").trim()||noteEl.value.trim();}catch(e){}
-  send({kind:text.indexOf("完结")>=0?"finish":"order",text:text,total:t.total,note:note,
+  send({kind:text.indexOf("完结")>=0?"finish":"order",total:t.total,note:note,
     items:t.lines.map(function(l){return{name:l.name,price:l.n?Math.round(l.sub/l.n*100)/100:0,qty:l.n};})},
     text.indexOf("完结")>=0?"神秘商店 · 本单完结":"神秘商店 · 新订单");
   return _submit(text);
@@ -827,7 +827,7 @@ document.addEventListener("click",function(e){
   if(e.target&&e.target.id==="confirmBtn"){
     var t=totals();if(!t.count)return;
     var note="";try{note=(document.getElementById("confirmNote").value||"").trim()||noteEl.value.trim();}catch(x){}
-    send({kind:"order",id:"o"+Math.floor(Date.now()/1000)+"-"+t.count+"-"+t.total,text:buildOrder(),total:t.total,note:note,
+    send({kind:"order",id:"o"+Math.floor(Date.now()/1000)+"-"+t.count+"-"+t.total,total:t.total,note:note,
       items:t.lines.map(function(l){return{name:l.name,price:l.n?Math.round(l.sub/l.n*100)/100:0,qty:l.n};})},"神秘商店 · 新订单");
     badge.textContent="订单已发送给厨师 ✓";
   }
