@@ -805,7 +805,8 @@ function applyMenu(list){
   render();
 }
 function parseMsg(m){try{return JSON.parse(m);}catch(e){} try{if(m.indexOf("message=")===0)return JSON.parse(decodeURIComponent(m.slice(8).replace(/\+/g," ")));}catch(e){} return null;}
-function handle(p){
+var pageTs=Date.now();
+function handle(p){if(p&&p.kind==="msg"&&p.ts&&p.ts<pageTs-60000)return;
   if(!p||!p.kind)return;
   if(p.kind==="msg"&&p.from==="me")banner("厨师回复："+p.text);
   else if(p.kind==="status")banner("订单更新："+(p.label||p.status||""));
@@ -834,7 +835,7 @@ document.addEventListener("click",function(e){
   }
 },true);
 
-var sbSeen={};try{sbSeen=JSON.parse(localStorage.getItem("orderSeenV1")||"{}");}catch(e){}
+var sbFirst=true;var sbSeen={};try{sbSeen=JSON.parse(localStorage.getItem("orderSeenV1")||"{}");}catch(e){}
 function sbPoll(){fetch("https://fokjckydlmnuthoarpwy.supabase.co/rest/v1/sync_msgs?select=payload&order=id.desc&limit=100",{headers:{"apikey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZva2pja3lkbG1udXRob2FycHd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5OTg0MTAsImV4cCI6MjExMzU3NDQxMH0.4DOUKFvuc0YVf7uab4ggHOjRPIsiUMZNfZYj7BqKl8U","Authorization":"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZva2pja3lkbG1udXRob2FycHd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5OTg0MTAsImV4cCI6MjExMzU3NDQxMH0.4DOUKFvuc0YVf7uab4ggHOjRPIsiUMZNfZYj7BqKl8U"}}).then(function(r){return r.json();}).then(function(rows){(rows||[]).slice().reverse().forEach(function(row){var p=row.payload;if(!p||sbSeen[p.id])return;sbSeen[p.id]=1;try{localStorage.setItem("orderSeenV1",JSON.stringify(sbSeen));}catch(e){} handle(p);});}).catch(function(){});}
 sbPoll();setInterval(sbPoll,8000);
 })();
