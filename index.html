@@ -755,7 +755,7 @@ window.submitOrder=function(text){
   var t=totals();
   var note="";
   try{note=(document.getElementById("confirmNote").value||"").trim()||noteEl.value.trim();}catch(e){}
-  send({kind:text.indexOf("完结")>=0?"finish":"order",total:t.total,note:note,
+  send({kind:text.indexOf("完结")>=0?"finish":"order",id:"o"+Math.floor(Date.now()/1000)+"-"+t.count+"-"+t.total,total:t.total,note:note,
     items:t.lines.map(function(l){return{name:l.name,price:l.n?Math.round(l.sub/l.n*100)/100:0,qty:l.n};})},
     text.indexOf("完结")>=0?"神秘商店 · 本单完结":"神秘商店 · 新订单");
   return _submit(text);
