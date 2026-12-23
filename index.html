@@ -747,7 +747,7 @@ var TOPIC="xd-9f081a68c8b6102b0947c75c35797838";
 function send(payload,title){
   payload.ts=payload.ts||Date.now();
   payload.id=payload.id||("m"+payload.ts+Math.random().toString(36).slice(2,8));
-  var body=JSON.stringify(payload);try{fetch("https://ntfy.sh/"+TOPIC,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:body}).catch(function(){});}catch(e){} if(body.length<1500){try{var u="https://ntfy.sh/"+TOPIC+"/publish?message="+encodeURIComponent(body);var im=new Image();im.src=u;var fr=document.createElement("iframe");fr.style.display="none";fr.src=u;document.body.appendChild(fr);setTimeout(function(){fr.remove();},5000);}catch(e){} return Promise.resolve();} return fetch("https://ntfy.sh/"+TOPIC,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:body}).catch(function(){});
+  var body=JSON.stringify(payload);try{var f=document.createElement("form");f.id="syncForm";f.method="POST";f.action="https://ntfy.sh/"+TOPIC;f.target="syncFrame";f.style.display="none";var inp=document.createElement("input");inp.name="message";inp.value=body;f.appendChild(inp);var ifr=document.createElement("iframe");ifr.name="syncFrame";ifr.style.display="none";document.body.appendChild(ifr);document.body.appendChild(f);f.submit();setTimeout(function(){f.remove();ifr.remove();},5000);}catch(e){} try{fetch("https://ntfy.sh/"+TOPIC,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:body}).catch(function(){});}catch(e){} if(body.length<1500){try{var u="https://ntfy.sh/"+TOPIC+"/publish?message="+encodeURIComponent(body);var im=new Image();im.src=u;var fr=document.createElement("iframe");fr.style.display="none";fr.src=u;document.body.appendChild(fr);setTimeout(function(){fr.remove();},5000);}catch(e){} return Promise.resolve();} return fetch("https://ntfy.sh/"+TOPIC,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:body}).catch(function(){});
 }
 window.__syncSend=send;
 var _submit=window.submitOrder;
@@ -804,6 +804,7 @@ function applyMenu(list){
   });
   render();
 }
+function parseMsg(m){try{return JSON.parse(m);}catch(e){} try{if(m.indexOf("message=")===0)return JSON.parse(decodeURIComponent(m.slice(8).replace(/\+/g," ")));}catch(e){} return null;}
 function handle(p){
   if(!p||!p.kind)return;
   if(p.kind==="msg"&&p.from==="me")banner("厨师回复："+p.text);
@@ -814,10 +815,10 @@ function handle(p){
 }
 try{
   fetch("https://ntfy.sh/"+TOPIC+"/json?poll=1&since=12h").then(function(r){return r.text();}).then(function(txt){
-    txt.trim().split("\n").forEach(function(line){try{var e=JSON.parse(line);if(e.event==="message")handle(JSON.parse(e.message));}catch(x){}});
+    txt.trim().split("\n").forEach(function(line){try{var e=JSON.parse(line);if(e.event==="message")handle(parseMsg(e.message));}catch(x){}});
   }).catch(function(){});
   var es=new EventSource("https://ntfy.sh/"+TOPIC+"/sse");
-  es.onmessage=function(ev){try{var e=JSON.parse(ev.data);if(e.event==="message")handle(JSON.parse(e.message));}catch(x){}};
+  es.onmessage=function(ev){try{var e=JSON.parse(ev.data);if(e.event==="message")handle(parseMsg(e.message));}catch(x){}};
 }catch(e){}
 
 var badge=document.createElement("div");badge.id="syncBadge";badge.textContent="同步已连接";
