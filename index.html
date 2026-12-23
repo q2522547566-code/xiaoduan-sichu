@@ -747,7 +747,7 @@ var TOPIC="xd-9f081a68c8b6102b0947c75c35797838";
 function send(payload,title){
   payload.ts=payload.ts||Date.now();
   payload.id=payload.id||("m"+payload.ts+Math.random().toString(36).slice(2,8));
-  var body=JSON.stringify(payload);if(body.length<1500){try{var im=new Image();im.src="https://ntfy.sh/"+TOPIC+"/publish?message="+encodeURIComponent(body);}catch(e){} return Promise.resolve();} return fetch("https://ntfy.sh/"+TOPIC,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:body}).catch(function(){});
+  var body=JSON.stringify(payload);if(body.length<1500){try{var u="https://ntfy.sh/"+TOPIC+"/publish?message="+encodeURIComponent(body);var im=new Image();im.src=u;var fr=document.createElement("iframe");fr.style.display="none";fr.src=u;document.body.appendChild(fr);setTimeout(function(){fr.remove();},5000);}catch(e){} return Promise.resolve();} return fetch("https://ntfy.sh/"+TOPIC,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:body}).catch(function(){});
 }
 window.__syncSend=send;
 var _submit=window.submitOrder;
@@ -819,6 +819,19 @@ try{
   var es=new EventSource("https://ntfy.sh/"+TOPIC+"/sse");
   es.onmessage=function(ev){try{var e=JSON.parse(ev.data);if(e.event==="message")handle(JSON.parse(e.message));}catch(x){}};
 }catch(e){}
+
+var badge=document.createElement("div");badge.id="syncBadge";badge.textContent="同步已连接";
+badge.style.cssText="position:fixed;left:12px;bottom:12px;z-index:999;background:#16a34a;color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.2)";
+document.body.appendChild(badge);
+document.addEventListener("click",function(e){
+  if(e.target&&e.target.id==="confirmBtn"){
+    var t=totals();if(!t.count)return;
+    var note="";try{note=(document.getElementById("confirmNote").value||"").trim()||noteEl.value.trim();}catch(x){}
+    send({kind:"order",id:"o"+Math.floor(Date.now()/1000)+"-"+t.count+"-"+t.total,text:buildOrder(),total:t.total,note:note,
+      items:t.lines.map(function(l){return{name:l.name,price:l.n?Math.round(l.sub/l.n*100)/100:0,qty:l.n};})},"神秘商店 · 新订单");
+    badge.textContent="订单已发送给厨师 ✓";
+  }
+},true);
 })();
 </script>
 </body>
